@@ -1,4 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Holdings Board
+
+국내 상장 주식 보유·손익·시세·뉴스를 다루는 [Next.js](https://nextjs.org) 웹앱입니다. [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app)으로 부트스트랩했습니다.
+
+**제품 요구사항:** [docs/PRD.md](docs/PRD.md)
 
 ## Getting Started
 
