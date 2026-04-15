@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react";
 import type { Holding } from "@/lib/types";
-import {
-  articlesByHoldingId,
-  initialHoldings,
-  unifiedSummaryByHoldingId,
-} from "@/data/mock";
+import { initialHoldings } from "@/data/mock";
+import { HoldingNewsPanel } from "@/components/HoldingNewsPanel";
+import { TradeForm } from "@/components/TradeForm";
 
 function formatKrw(n: number): string {
   return new Intl.NumberFormat("ko-KR", {
@@ -37,11 +35,6 @@ export function PortfolioDashboard() {
   }, [holdings, query]);
 
   const selected = holdings.find((h) => h.id === selectedId) ?? null;
-  const articles = selected ? articlesByHoldingId[selected.id] ?? [] : [];
-  const unifiedSummary = selected
-    ? unifiedSummaryByHoldingId[selected.id] ??
-      "아직 이 종목에 대한 통합 요약이 없습니다. 뉴스가 쌓이면 한 번에 요약해 표시할 수 있습니다."
-    : "";
 
   function addHolding() {
     const qty = Number.parseInt(formQty, 10);
@@ -71,7 +64,7 @@ export function PortfolioDashboard() {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-zinc-100 text-zinc-900">
       <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-6 py-3.5">
-        <h1 className="text-lg font-semibold tracking-tight">포트폴리오 & 뉴스</h1>
+        <h1 className="text-lg font-semibold tracking-tight">내 종목 현황</h1>
         <button
           type="button"
           onClick={() => setModalOpen(true)}
@@ -137,64 +130,26 @@ export function PortfolioDashboard() {
           {!selected ? (
             <p className="text-sm text-zinc-500">왼쪽에서 종목을 선택하세요.</p>
           ) : (
-            <div className="mx-auto max-w-3xl space-y-6">
-              <div>
-                <h2 className="text-2xl font-semibold text-zinc-900">{selected.name}</h2>
-                <p className="mt-1 text-sm text-zinc-500">
-                  관련 뉴스 · 수집 기사 및 통합 AI 요약
-                </p>
-              </div>
-
-              <section aria-labelledby="unified-ai-heading" className="space-y-2">
-                <h3
-                  id="unified-ai-heading"
-                  className="text-xs font-semibold uppercase tracking-wide text-blue-700"
-                >
-                  통합 AI 요약
-                </h3>
-                <div className="rounded-xl border border-blue-100 bg-blue-50/80 px-4 py-3.5 text-sm leading-relaxed text-zinc-800 shadow-sm">
-                  {unifiedSummary}
-                </div>
-              </section>
-
-              <div className="relative">
-                <div
-                  className="absolute inset-x-0 top-1/2 h-px bg-zinc-200"
-                  aria-hidden
-                />
-                <span className="relative inline-block bg-zinc-50/90 px-2 text-xs font-medium text-zinc-400">
-                  관련 기사
-                </span>
-              </div>
-
-              <ul className="space-y-3">
-                {articles.length === 0 ? (
-                  <li className="rounded-xl border border-dashed border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
-                    표시할 기사가 없습니다.
-                  </li>
-                ) : (
-                  articles.map((a) => (
-                    <li key={a.id}>
-                      <article className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
-                        <h4 className="text-[15px] font-semibold leading-snug text-zinc-900">
-                          {a.title}
-                        </h4>
-                        <p className="mt-2 text-xs text-zinc-500">
-                          {a.source} · {a.publishedAtLabel}
-                        </p>
-                        <a
-                          href={a.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"
-                        >
-                          원문 보기 →
-                        </a>
-                      </article>
-                    </li>
-                  ))
-                )}
-              </ul>
+            <div className="space-y-4">
+              <TradeForm
+                holding={selected}
+                onTrade={(updated) => {
+                  if (updated === null) {
+                    const next = holdings.filter((h) => h.id !== selected.id);
+                    setHoldings(next);
+                    setSelectedId(next[0]?.id ?? "");
+                  } else {
+                    setHoldings((prev) =>
+                      prev.map((h) => (h.id === updated.id ? updated : h))
+                    );
+                  }
+                }}
+              />
+              <HoldingNewsPanel
+                key={selected.id}
+                name={selected.name}
+                ticker={selected.ticker}
+              />
             </div>
           )}
         </main>
