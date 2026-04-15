@@ -6,10 +6,8 @@ export type Holding = {
   avgPriceKrw: number;
 };
 
-export type Article = {
-  id: string;
-  title: string;
-  source: string;
-  publishedAtLabel: string;
-  url: string;
+export type Trade = {
+  type: "buy" | "sell";
+  quantity: number;
+  priceKrw: number;
 };
